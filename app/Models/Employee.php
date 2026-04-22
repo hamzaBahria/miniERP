@@ -1,0 +1,39 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class Employee extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'name',
+        'email',
+        'phone',
+        'department_id',
+    ];
+
+    public function department()
+    {
+        return $this->belongsTo(Department::class);
+    }
+
+    /**
+     * Les projets de l'employé (many-to-many).
+     */
+    public function projects()
+    {
+        return $this->belongsToMany(Project::class, 'employee_project');
+    }
+
+    /**
+     * Les tâches assignées à l'employé.
+     */
+    public function tasks()
+    {
+        return $this->hasMany(Task::class);
+    }
+}

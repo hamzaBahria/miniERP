@@ -20,6 +20,10 @@ class HomeController extends Controller
      */
     public function index()
     {
+        if (auth()->user()->isEmploye()) {
+            return redirect()->route('tasks.index');
+        }
+
         $totalEmployees   = Employee::count();
         $totalDepartments = Department::count();
         $totalProjects    = Project::count();

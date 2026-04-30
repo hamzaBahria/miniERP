@@ -225,14 +225,6 @@
                                 <span class="fs-sm">Gérer tâches</span>
                             </a>
                         </div>
-                        @if(auth()->user()->isAdmin())
-                        <div class="col-6 col-md-3">
-                            <a href="{{ route('users.index') }}" class="btn btn-outline-danger w-100">
-                                <i class="ti ti-user-cog d-block fs-24 mb-1"></i>
-                                <span class="fs-sm">Gérer utilisateurs</span>
-                            </a>
-                        </div>
-                        @endif
                     </div>
                 </div>
             </div>

@@ -1,12 +1,12 @@
 @extends('layouts.app')
 
-@section('title', 'Nouvel employé')
+@section('title', 'Nouvel employe')
 
 @section('content')
 <div class="container-fluid">
     <div class="page-title-head d-flex align-items-center mb-3">
         <div class="flex-grow-1">
-            <h4 class="page-main-title m-0">Nouvel employé</h4>
+            <h4 class="page-main-title m-0">Nouvel employe</h4>
         </div>
         <a href="{{ route('employees.index') }}" class="btn btn-light">
             <i class="ti ti-arrow-left me-1"></i>Retour
@@ -31,7 +31,6 @@
                     <form action="{{ route('employees.store') }}" method="POST">
                         @csrf
                         <div class="row g-3">
-
                             <div class="col-md-6">
                                 <label class="form-label fw-semibold">Nom <span class="text-danger">*</span></label>
                                 <input type="text" name="name" class="form-control"
@@ -45,15 +44,15 @@
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Téléphone</label>
+                                <label class="form-label fw-semibold">Telephone</label>
                                 <input type="text" name="phone" class="form-control"
                                        value="{{ old('phone') }}" placeholder="+212 6XX XXX XXX" />
                             </div>
 
                             <div class="col-md-6">
-                                <label class="form-label fw-semibold">Département <span class="text-danger">*</span></label>
+                                <label class="form-label fw-semibold">Departement <span class="text-danger">*</span></label>
                                 <select name="department_id" class="form-control" required>
-                                    <option value="">-- Sélectionnez --</option>
+                                    <option value="">-- Selectionnez --</option>
                                     @foreach($departments as $dept)
                                         <option value="{{ $dept->id }}"
                                             {{ old('department_id') == $dept->id ? 'selected' : '' }}>
@@ -61,6 +60,18 @@
                                         </option>
                                     @endforeach
                                 </select>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Mot de passe <span class="text-danger">*</span></label>
+                                <input type="password" name="password" class="form-control"
+                                       placeholder="Mot de passe" required />
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold">Confirmer le mot de passe <span class="text-danger">*</span></label>
+                                <input type="password" name="password_confirmation" class="form-control"
+                                       placeholder="Confirmation" required />
                             </div>
 
                             <div class="col-12 border-top pt-3 d-flex justify-content-end gap-2">

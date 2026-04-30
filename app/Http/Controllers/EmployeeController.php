@@ -2,9 +2,13 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\Employee;
 use App\Models\Department;
+use App\Models\Employee;
+use App\Models\User;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Validation\Rule;
 
 class EmployeeController extends Controller
 {
@@ -22,17 +26,32 @@ class EmployeeController extends Controller
 
     public function store(Request $request)
     {
-        $request->validate([
+        $data = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:employees',
+            'email' => 'required|email|unique:employees|unique:users',
             'phone' => 'nullable|string|max:255',
             'department_id' => 'required|exists:departments,id',
+            'password' => 'required|string|min:6|confirmed',
         ]);
 
-        Employee::create($request->all());
+        DB::transaction(function () use ($data) {
+            Employee::create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'phone' => $data['phone'] ?? null,
+                'department_id' => $data['department_id'],
+            ]);
+
+            User::create([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'password' => Hash::make($data['password']),
+                'role' => 'EMPLOYE',
+            ]);
+        });
 
         return redirect()->route('employees.index')
-                         ->with('success', 'Employé créé avec succès.');
+                         ->with('success', 'Employe cree avec succes.');
     }
 
     public function show(Employee $employee)
@@ -48,23 +67,62 @@ class EmployeeController extends Controller
 
     public function update(Request $request, Employee $employee)
     {
-        $request->validate([
+        $linkedUser = User::where('email', $employee->email)->first();
+
+        $data = $request->validate([
             'name' => 'required|string|max:255',
-            'email' => 'required|email|unique:employees,email,' . $employee->id,
+            'email' => [
+                'required',
+                'email',
+                Rule::unique('employees', 'email')->ignore($employee->id),
+                Rule::unique('users', 'email')->ignore($linkedUser?->id),
+            ],
             'phone' => 'nullable|string|max:255',
             'department_id' => 'required|exists:departments,id',
+            'password' => ($linkedUser ? 'nullable' : 'required') . '|string|min:6|confirmed',
         ]);
 
-        $employee->update($request->all());
+        DB::transaction(function () use ($data, $employee, $linkedUser) {
+            $employee->update([
+                'name' => $data['name'],
+                'email' => $data['email'],
+                'phone' => $data['phone'] ?? null,
+                'department_id' => $data['department_id'],
+            ]);
+
+            if ($linkedUser) {
+                $update = [
+                    'name' => $data['name'],
+                    'email' => $data['email'],
+                ];
+
+                if (!empty($data['password'])) {
+                    $update['password'] = Hash::make($data['password']);
+                }
+
+                $linkedUser->update($update);
+            } else {
+                User::create([
+                    'name' => $data['name'],
+                    'email' => $data['email'],
+                    'password' => Hash::make($data['password']),
+                    'role' => 'EMPLOYE',
+                ]);
+            }
+        });
 
         return redirect()->route('employees.index')
-                         ->with('success', 'Employé mis à jour avec succès.');
+                         ->with('success', 'Employe mis a jour avec succes.');
     }
 
     public function destroy(Employee $employee)
     {
-        $employee->delete();
+        DB::transaction(function () use ($employee) {
+            User::where('email', $employee->email)->where('role', 'EMPLOYE')->delete();
+            $employee->delete();
+        });
+
         return redirect()->route('employees.index')
-                         ->with('success', 'Employé supprimé avec succès.');
+                         ->with('success', 'Employe supprime avec succes.');
     }
 }

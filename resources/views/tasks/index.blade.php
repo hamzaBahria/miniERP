@@ -1,6 +1,6 @@
 @extends('layouts.app')
 
-@section('title', 'Tâches')
+@section('title', 'Taches')
 
 @section('content')
     <div class="container-fluid">
@@ -14,16 +14,17 @@
 
         <div class="page-title-head d-flex align-items-center mb-3">
             <div class="flex-grow-1">
-                <h4 class="page-main-title m-0">Gestion des tâches</h4>
+                <h4 class="page-main-title m-0">{{ auth()->user()->isAdmin() ? 'Gestion des taches' : 'Mes taches' }}</h4>
             </div>
-            <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTaskModal">
-                <i class="ti ti-plus me-1"></i>Nouvelle tâche
-            </button>
+            @if(auth()->user()->isAdmin())
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addTaskModal">
+                    <i class="ti ti-plus me-1"></i>Nouvelle tache
+                </button>
+            @endif
         </div>
 
-        {{-- ── Kanban Board ───────────────────────────────────────── --}}
         <div class="row g-3">
-            @foreach(['TODO' => ['label' => 'À faire', 'color' => 'secondary', 'icon' => 'ti-list'], 'IN_PROGRESS' => ['label' => 'En cours', 'color' => 'warning', 'icon' => 'ti-loader'], 'DONE' => ['label' => 'Terminé', 'color' => 'success', 'icon' => 'ti-circle-check']] as $status => $cfg)
+            @foreach(['TODO' => ['label' => 'A faire', 'color' => 'secondary', 'icon' => 'ti-list'], 'IN_PROGRESS' => ['label' => 'En cours', 'color' => 'warning', 'icon' => 'ti-loader'], 'DONE' => ['label' => 'Termine', 'color' => 'success', 'icon' => 'ti-circle-check']] as $status => $cfg)
                 <div class="col-12 col-md-4">
                     <div class="card border-top border-3 border-{{ $cfg['color'] }}">
                         <div class="card-header border-light d-flex align-items-center gap-2">
@@ -52,34 +53,37 @@
                                                     @endif
                                                 </div>
                                             </div>
-                                            <div class="d-flex gap-1 ms-2 flex-shrink-0">
-                                                <button class="btn btn-xs btn-default btn-icon" data-bs-toggle="modal"
-                                                    data-bs-target="#editTaskModal" data-id="{{ $task->id }}"
-                                                    data-title="{{ $task->title }}" data-description="{{ $task->description }}"
-                                                    data-status="{{ $task->status }}" data-project="{{ $task->project_id }}"
-                                                    data-employee="{{ $task->employee_id }}" title="Modifier">
-                                                    <i class="ti ti-edit"></i>
-                                                </button>
-                                                <form action="{{ route('tasks.destroy', $task) }}" method="POST">
-                                                    @csrf @method('DELETE')
-                                                    <button type="submit" class="btn btn-xs btn-danger btn-icon"
-                                                        onclick="return confirm('Supprimer cette tâche ?')" title="Supprimer">
-                                                        <i class="ti ti-trash"></i>
+                                            @if(auth()->user()->isAdmin())
+                                                <div class="d-flex gap-1 ms-2 flex-shrink-0">
+                                                    <button class="btn btn-xs btn-default btn-icon" data-bs-toggle="modal"
+                                                        data-bs-target="#editTaskModal" data-id="{{ $task->id }}"
+                                                        data-title="{{ $task->title }}" data-description="{{ $task->description }}"
+                                                        data-status="{{ $task->status }}" data-project="{{ $task->project_id }}"
+                                                        data-employee="{{ $task->employee_id }}" title="Modifier">
+                                                        <i class="ti ti-edit"></i>
                                                     </button>
-                                                </form>
-                                            </div>
+                                                    <form action="{{ route('tasks.destroy', $task) }}" method="POST">
+                                                        @csrf
+                                                        @method('DELETE')
+                                                        <button type="submit" class="btn btn-xs btn-danger btn-icon"
+                                                            onclick="return confirm('Supprimer cette tache ?')" title="Supprimer">
+                                                            <i class="ti ti-trash"></i>
+                                                        </button>
+                                                    </form>
+                                                </div>
+                                            @endif
                                         </div>
 
-                                        {{-- Status Changer --}}
                                         <div class="mt-2 border-top pt-2">
                                             <form action="{{ route('tasks.updateStatus', $task) }}" method="POST"
                                                 class="d-flex gap-1 flex-wrap">
-                                                @csrf @method('PATCH')
-                                                @foreach(['TODO' => 'À faire', 'IN_PROGRESS' => 'En cours', 'DONE' => 'Terminé'] as $s => $sl)
+                                                @csrf
+                                                @method('PATCH')
+                                                @foreach(['TODO' => 'A faire', 'IN_PROGRESS' => 'En cours', 'DONE' => 'Termine'] as $s => $sl)
                                                     @if($s !== $status)
                                                         <button type="submit" name="status" value="{{ $s }}"
                                                             class="btn btn-xs btn-outline-{{ $s === 'TODO' ? 'secondary' : ($s === 'IN_PROGRESS' ? 'warning' : 'success') }}">
-                                                            → {{ $sl }}
+                                                            -> {{ $sl }}
                                                         </button>
                                                     @endif
                                                 @endforeach
@@ -94,143 +98,143 @@
             @endforeach
         </div>
 
-        {{-- ── Add Task Modal ─────────────────────────────────────── --}}
-        <div class="modal fade" id="addTaskModal" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title fw-semibold">Nouvelle tâche</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <form action="{{ route('tasks.store') }}" method="POST">
-                        @csrf
-                        <div class="modal-body">
-                            <div class="row g-3">
-                                <div class="col-12">
-                                    <label class="form-label fw-semibold">Titre <span class="text-danger">*</span></label>
-                                    <input type="text" name="title" class="form-control" placeholder="Titre de la tâche"
-                                        required />
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label fw-semibold">Description</label>
-                                    <textarea name="description" class="form-control" rows="2"
-                                        placeholder="Description..."></textarea>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label fw-semibold">Statut <span class="text-danger">*</span></label>
-                                    <select name="status" class="form-control" required>
-                                        <option value="TODO">À faire</option>
-                                        <option value="IN_PROGRESS">En cours</option>
-                                        <option value="DONE">Terminé</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label fw-semibold">Projet <span class="text-danger">*</span></label>
-                                    <select name="project_id" class="form-control" required>
-                                        <option value="">-- Choisir --</option>
-                                        @foreach($projects as $p)
-                                            <option value="{{ $p->id }}" {{ request('project') == $p->id ? 'selected' : '' }}>
-                                                {{ $p->name }}
-                                            </option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label fw-semibold">Employé <span class="text-danger">*</span></label>
-                                    <select name="employee_id" class="form-control" required>
-                                        <option value="">-- Choisir --</option>
-                                        @foreach($employees as $emp)
-                                            <option value="{{ $emp->id }}">{{ $emp->name }}</option>
-                                        @endforeach
-                                    </select>
+        @if(auth()->user()->isAdmin())
+            <div class="modal fade" id="addTaskModal" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-semibold">Nouvelle tache</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <form action="{{ route('tasks.store') }}" method="POST">
+                            @csrf
+                            <div class="modal-body">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">Titre <span class="text-danger">*</span></label>
+                                        <input type="text" name="title" class="form-control" placeholder="Titre de la tache" required />
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">Description</label>
+                                        <textarea name="description" class="form-control" rows="2" placeholder="Description..."></textarea>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">Statut <span class="text-danger">*</span></label>
+                                        <select name="status" class="form-control" required>
+                                            <option value="TODO">A faire</option>
+                                            <option value="IN_PROGRESS">En cours</option>
+                                            <option value="DONE">Termine</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">Projet <span class="text-danger">*</span></label>
+                                        <select name="project_id" class="form-control" required>
+                                            <option value="">-- Choisir --</option>
+                                            @foreach($projects as $p)
+                                                <option value="{{ $p->id }}" {{ request('project') == $p->id ? 'selected' : '' }}>
+                                                    {{ $p->name }}
+                                                </option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">Employe <span class="text-danger">*</span></label>
+                                        <select name="employee_id" class="form-control" required>
+                                            <option value="">-- Choisir --</option>
+                                            @foreach($employees as $emp)
+                                                <option value="{{ $emp->id }}">{{ $emp->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="ti ti-device-floppy me-1"></i>Enregistrer
-                            </button>
-                        </div>
-                    </form>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="ti ti-device-floppy me-1"></i>Enregistrer
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
-        </div>
 
-        {{-- ── Edit Task Modal ─────────────────────────────────────── --}}
-        <div class="modal fade" id="editTaskModal" tabindex="-1">
-            <div class="modal-dialog modal-dialog-centered modal-lg">
-                <div class="modal-content">
-                    <div class="modal-header">
-                        <h5 class="modal-title fw-semibold">Modifier la tâche</h5>
-                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                    </div>
-                    <form id="editTaskForm" action="" method="POST">
-                        @csrf @method('PUT')
-                        <div class="modal-body">
-                            <div class="row g-3">
-                                <div class="col-12">
-                                    <label class="form-label fw-semibold">Titre <span class="text-danger">*</span></label>
-                                    <input type="text" name="title" id="edit_title" class="form-control" required />
-                                </div>
-                                <div class="col-12">
-                                    <label class="form-label fw-semibold">Description</label>
-                                    <textarea name="description" id="edit_description" class="form-control"
-                                        rows="2"></textarea>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label fw-semibold">Statut <span class="text-danger">*</span></label>
-                                    <select name="status" id="edit_status" class="form-control" required>
-                                        <option value="TODO">À faire</option>
-                                        <option value="IN_PROGRESS">En cours</option>
-                                        <option value="DONE">Terminé</option>
-                                    </select>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label fw-semibold">Projet <span class="text-danger">*</span></label>
-                                    <select name="project_id" id="edit_project" class="form-control" required>
-                                        <option value="">-- Choisir --</option>
-                                        @foreach($projects as $p)
-                                            <option value="{{ $p->id }}">{{ $p->name }}</option>
-                                        @endforeach
-                                    </select>
-                                </div>
-                                <div class="col-md-4">
-                                    <label class="form-label fw-semibold">Employé <span class="text-danger">*</span></label>
-                                    <select name="employee_id" id="edit_employee" class="form-control" required>
-                                        <option value="">-- Choisir --</option>
-                                        @foreach($employees as $emp)
-                                            <option value="{{ $emp->id }}">{{ $emp->name }}</option>
-                                        @endforeach
-                                    </select>
+            <div class="modal fade" id="editTaskModal" tabindex="-1">
+                <div class="modal-dialog modal-dialog-centered modal-lg">
+                    <div class="modal-content">
+                        <div class="modal-header">
+                            <h5 class="modal-title fw-semibold">Modifier la tache</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                        </div>
+                        <form id="editTaskForm" action="" method="POST">
+                            @csrf
+                            @method('PUT')
+                            <div class="modal-body">
+                                <div class="row g-3">
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">Titre <span class="text-danger">*</span></label>
+                                        <input type="text" name="title" id="edit_title" class="form-control" required />
+                                    </div>
+                                    <div class="col-12">
+                                        <label class="form-label fw-semibold">Description</label>
+                                        <textarea name="description" id="edit_description" class="form-control" rows="2"></textarea>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">Statut <span class="text-danger">*</span></label>
+                                        <select name="status" id="edit_status" class="form-control" required>
+                                            <option value="TODO">A faire</option>
+                                            <option value="IN_PROGRESS">En cours</option>
+                                            <option value="DONE">Termine</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">Projet <span class="text-danger">*</span></label>
+                                        <select name="project_id" id="edit_project" class="form-control" required>
+                                            <option value="">-- Choisir --</option>
+                                            @foreach($projects as $p)
+                                                <option value="{{ $p->id }}">{{ $p->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <label class="form-label fw-semibold">Employe <span class="text-danger">*</span></label>
+                                        <select name="employee_id" id="edit_employee" class="form-control" required>
+                                            <option value="">-- Choisir --</option>
+                                            @foreach($employees as $emp)
+                                                <option value="{{ $emp->id }}">{{ $emp->name }}</option>
+                                            @endforeach
+                                        </select>
+                                    </div>
                                 </div>
                             </div>
-                        </div>
-                        <div class="modal-footer">
-                            <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
-                            <button type="submit" class="btn btn-primary">
-                                <i class="ti ti-device-floppy me-1"></i>Mettre à jour
-                            </button>
-                        </div>
-                    </form>
+                            <div class="modal-footer">
+                                <button type="button" class="btn btn-light" data-bs-dismiss="modal">Annuler</button>
+                                <button type="submit" class="btn btn-primary">
+                                    <i class="ti ti-device-floppy me-1"></i>Mettre a jour
+                                </button>
+                            </div>
+                        </form>
+                    </div>
                 </div>
             </div>
-        </div>
+        @endif
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            var editModal = document.getElementById('editTaskModal');
-            editModal.addEventListener('show.bs.modal', function (event) {
-                var btn = event.relatedTarget;
-                var id = btn.getAttribute('data-id');
-                document.getElementById('editTaskForm').action = '/tasks/' + id;
-                document.getElementById('edit_title').value = btn.getAttribute('data-title');
-                document.getElementById('edit_description').value = btn.getAttribute('data-description');
-                document.getElementById('edit_status').value = btn.getAttribute('data-status');
-                document.getElementById('edit_project').value = btn.getAttribute('data-project');
-                document.getElementById('edit_employee').value = btn.getAttribute('data-employee');
+    @if(auth()->user()->isAdmin())
+        <script>
+            document.addEventListener('DOMContentLoaded', function () {
+                var editModal = document.getElementById('editTaskModal');
+                editModal.addEventListener('show.bs.modal', function (event) {
+                    var btn = event.relatedTarget;
+                    var id = btn.getAttribute('data-id');
+                    document.getElementById('editTaskForm').action = '/tasks/' + id;
+                    document.getElementById('edit_title').value = btn.getAttribute('data-title');
+                    document.getElementById('edit_description').value = btn.getAttribute('data-description');
+                    document.getElementById('edit_status').value = btn.getAttribute('data-status');
+                    document.getElementById('edit_project').value = btn.getAttribute('data-project');
+                    document.getElementById('edit_employee').value = btn.getAttribute('data-employee');
+                });
             });
-        });
-    </script>
+        </script>
+    @endif
 @endsection

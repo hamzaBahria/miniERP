@@ -8,20 +8,17 @@ use Illuminate\Support\Facades\Hash;
 
 class AdminSeeder extends Seeder
 {
-    /**
-     * Crée un utilisateur administrateur par défaut.
-     */
     public function run(): void
     {
         User::firstOrCreate(
-            ['email' => 'admin@minierp.local'],
+            ['email' => 'superadmin@minierp.local'],
             [
-                'name'     => 'Administrateur',
-                'password' => Hash::make('admin123'),
-                'role'     => 'ADMIN',
+                'name' => 'Super Admin',
+                'password' => Hash::make('superadmin123'),
+                'role' => 'ADMIN',
             ]
         );
 
-        $this->command->info('✔  Compte admin créé : admin@minierp.local / admin123');
+        $this->command->info('Super admin cree : superadmin@minierp.local / superadmin123');
     }
 }

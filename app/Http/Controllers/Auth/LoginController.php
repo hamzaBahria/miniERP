@@ -26,7 +26,11 @@ class LoginController extends Controller
      * @var string
      */
     protected $redirectTo = '/home';
-    
+
+    protected function authenticated($request, $user)
+    {
+        return redirect()->route($user->isEmploye() ? 'tasks.index' : 'home');
+    }
 
     /**
      * Create a new controller instance.

@@ -692,6 +692,7 @@
                 <div id="sidenav-menu">
                     <ul class="side-nav">
 
+                        @if(auth()->user()->isAdmin())
                         {{-- Dashboard --}}
                         <li class="side-nav-item">
                             <a href="{{ route('home') }}" class="side-nav-link">
@@ -761,6 +762,7 @@
                                 </ul>
                             </div>
                         </li>
+                        @endif
 
                         {{-- Tâches --}}
                         <li class="side-nav-item">
@@ -769,18 +771,6 @@
                                 <span class="menu-text">Tâches</span>
                             </a>
                         </li>
-
-                        {{-- Gestion utilisateurs (Admin) --}}
-                        @auth
-                            @if(auth()->user()->isAdmin())
-                                <li class="side-nav-item">
-                                    <a href="{{ route('users.index') }}" class="side-nav-link">
-                                        <span class="menu-icon"><i class="ti ti-user-cog"></i></span>
-                                        <span class="menu-text">Utilisateurs</span>
-                                    </a>
-                                </li>
-                            @endif
-                        @endauth
 
                     </ul>
                 </div>

@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use App\Models\Employee;
 
 class User extends Authenticatable
 {
@@ -41,5 +42,10 @@ class User extends Authenticatable
     public function isEmploye(): bool
     {
         return $this->role === 'EMPLOYE';
+    }
+
+    public function employee()
+    {
+        return $this->hasOne(Employee::class, 'email', 'email');
     }
 }
